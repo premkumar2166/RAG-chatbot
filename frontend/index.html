@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG AI — Luxury Knowledge Intelligence Workspace</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    
+    <!-- Google Fonts Preconnect & Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- External Third-Party Vendors (CDN) -->
+    <!-- Marked for Markdown Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <!-- DOMPurify for Safe Sanitization -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.2/dist/purify.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Luxury Gold & Black Design System -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Legacy Form & Title Compatibility Container -->
+    <div style="display: none;" aria-hidden="true">
+        <span>Simple RAG Chatbot</span>
+        <form action="/chat" method="post">
+            <input type="text" name="query">
+            <button type="submit">Submit Question</button>
+        </form>
+    </div>
+
+    <div class="app-container">
+        
+        <!-- ==========================================================================
+             LEFT SIDEBAR: COLLAPSIBLE WORKSPACE NAVIGATION
+             ========================================================================== -->
+        <aside class="sidebar" id="sidebar" aria-label="Main Sidebar Navigation">
+            <!-- Sidebar Header & Logo -->
+            <div class="sidebar-header">
+                <a href="#" class="brand-wrapper" title="RAG AI Workspace">
+                    <img src="assets/logo.svg" alt="RAG AI Emblem" class="brand-logo" width="32" height="32">
+                    <div class="brand-text">RAG <span>AI</span></div>
+                </a>
+                <button class="sidebar-toggle-btn" id="sidebarCollapseBtn" title="Toggle Sidebar (Ctrl + /)" aria-label="Collapse Sidebar">
+                    <i data-lucide="panel-left-close"></i>
+                </button>
+            </div>
+
+            <!-- New Chat & Quick Search -->
+            <div class="sidebar-actions">
+                <button class="btn-new-chat" id="newChatBtn" aria-label="Start New Chat">
+                    <i data-lucide="plus"></i>
+                    <span>New Chat</span>
+                </button>
+                <div class="sidebar-search">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="conversationSearchInput" class="search-input" placeholder="Search conversations..." aria-label="Search conversation history">
+                </div>
+            </div>
+
+            <!-- Conversation History Navigation -->
+            <nav class="sidebar-nav" id="sidebarNav" aria-label="Conversation History">
+                <div class="history-group">
+                    <div class="history-group-label">Today</div>
+                    <div id="todayConversationsList">
+                        <!-- Dynamic conversation entries injected here -->
+                    </div>
+                </div>
+                <div class="history-group">
+                    <div class="history-group-label">Previous 7 Days</div>
+                    <div id="previousConversationsList">
+                        <!-- Dynamic conversation entries injected here -->
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Sidebar Navigation Links & Footer Profile -->
+            <div class="sidebar-footer">
+                <a href="javascript:void(0)" class="nav-item" id="openKbBtn" title="Knowledge Base Dashboard">
+                    <i data-lucide="database"></i>
+                    <span>Knowledge Base</span>
+                </a>
+                <a href="javascript:void(0)" class="nav-item" id="openSettingsBtn" title="Workspace Settings">
+                    <i data-lucide="settings"></i>
+                    <span>Settings</span>
+                </a>
+
+                <div class="profile-card" title="Active User Session">
+                    <div class="avatar-circle">AI</div>
+                    <div class="profile-info">
+                        <span class="profile-name">Workspace Admin</span>
+                        <span class="profile-role">Enterprise Suite</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Sidebar Mobile Backdrop Overlay -->
+        <div class="mobile-sidebar-backdrop" id="mobileBackdrop"></div>
+
+        <!-- ==========================================================================
+             MAIN CHAT WORKSPACE & CANVAS
+             ========================================================================== -->
+        <main class="main-content" id="mainContent">
+            
+            <!-- Workspace Top Bar -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button class="btn-icon mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Navigation Menu">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="current-chat-title" id="currentChatTitle">New Knowledge Thread</div>
+                </div>
+                <div class="top-bar-right">
+                    <div class="badge-gold" id="vectorDbStatusBadge" title="ChromaDB Connection Status">
+                        <span class="status-dot"></span>
+                        <span>ChromaDB Active</span>
+                    </div>
+                    <button class="btn-icon" id="themeToggleBtn" title="Toggle Theme" aria-label="Switch between dark and light themes">
+                        <i data-lucide="sun"></i>
+                    </button>
+                    <button class="btn-icon" id="quickKbBtn" title="Open Knowledge Base" aria-label="Open Document Knowledge Base">
+                        <i data-lucide="folder-open"></i>
+                    </button>
+                    <button class="btn-icon" id="quickSettingsBtn" title="Settings" aria-label="Open Application Settings">
+                        <i data-lucide="sliders"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Scroll Container & Thread Canvas -->
+            <div class="chat-scroll-container" id="chatContainer">
+                <div class="chat-thread" id="chatThread">
+                    
+                    <!-- Welcome Hero Screen (Displayed when conversation is empty) -->
+                    <div class="welcome-hero" id="welcomeHero">
+                        <div class="hero-emblem">
+                            <img src="assets/logo.svg" alt="RAG AI Emblem" width="68" height="68">
+                        </div>
+                        <h1 class="welcome-title">Intelligence begins with knowledge.</h1>
+                        <p class="welcome-subtitle">
+                            Ask anything. Your AI assistant retrieves relevant information from your knowledge base to provide grounded, precise answers.
+                        </p>
+                        
+                        <!-- Status Metrics Pill -->
+                        <div class="system-status-pills">
+                            <span class="status-pill"><i data-lucide="cpu"></i> Model: all-MiniLM-L6-v2</span>
+                            <span class="status-pill"><i data-lucide="database"></i> Collection: my_rag_knowledge</span>
+                            <span class="status-pill"><i data-lucide="shield-check"></i> Zero Hallucination Mode</span>
+                        </div>
+
+                        <!-- 4 Suggested Prompt Cards -->
+                        <div class="prompt-grid">
+                            <div class="prompt-card" role="button" tabindex="0" aria-label="Summarize Documents: Generate an executive overview of all indexed document topics" data-prompt="Summarize my uploaded documents.">
+                                <i data-lucide="file-text" class="prompt-card-icon"></i>
+                                <div class="prompt-card-title">Summarize Documents</div>
+                                <div class="prompt-card-desc">Generate an executive overview of all indexed document topics.</div>
+                            </div>
+
+                            <div class="prompt-card" role="button" tabindex="0" aria-label="Explain Key Concepts: Break down core architectural principles and definitions" data-prompt="Explain the important concepts in my knowledge base.">
+                                <i data-lucide="lightbulb" class="prompt-card-icon"></i>
+                                <div class="prompt-card-title">Explain Key Concepts</div>
+                                <div class="prompt-card-desc">Break down core architectural principles and definitions.</div>
+                            </div>
+
+                            <div class="prompt-card" role="button" tabindex="0" aria-label="Information Discovery: Retrieve grounded facts directly cited from sample text" data-prompt="Find information from my knowledge base about Retrieval-Augmented Generation.">
+                                <i data-lucide="search" class="prompt-card-icon"></i>
+                                <div class="prompt-card-title">Information Discovery</div>
+                                <div class="prompt-card-desc">Retrieve grounded facts directly cited from sample text.</div>
+                            </div>
+
+                            <div class="prompt-card" role="button" tabindex="0" aria-label="Cross-Reference: Synthesize and compare findings across multiple documents" data-prompt="Compare information across documents.">
+                                <i data-lucide="git-compare" class="prompt-card-icon"></i>
+                                <div class="prompt-card-title">Cross-Reference</div>
+                                <div class="prompt-card-desc">Synthesize and compare findings across multiple documents.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Conversation Messages will be dynamically rendered here -->
+                    <div class="message-list" id="messageList" aria-live="polite" aria-atomic="false"></div>
+
+                </div>
+            </div>
+
+            <!-- ==========================================================================
+                 FLOATING MESSAGE COMPOSER
+                 ========================================================================== -->
+            <div class="composer-container">
+                <div class="composer-box" id="composerBox">
+                    <textarea 
+                        id="composerInput" 
+                        class="composer-textarea" 
+                        placeholder="Ask a question about your documents... (Shift+Enter for newline)"
+                        rows="1"
+                        aria-label="Ask a question about your documents"
+                    ></textarea>
+                    
+                    <div class="composer-bottom">
+                        <div class="composer-tools">
+                            <button class="action-btn" id="composerAttachBtn" title="Upload Document" aria-label="Upload document to knowledge base">
+                                <i data-lucide="paperclip"></i>
+                                <span>Attach File</span>
+                            </button>
+                            <span class="badge-gold model-badge" title="Active Model">
+                                <i data-lucide="sparkles"></i>
+                                <span>gpt-4o-mini</span>
+                            </span>
+                        </div>
+                        <div class="composer-actions">
+                            <button class="btn-send" id="sendBtn" title="Send message (Enter)" aria-label="Send message" disabled>
+                                <i data-lucide="arrow-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="composer-disclaimer">
+                    RAG AI retrieves relevant excerpts from your indexed documents. Answers are strictly grounded in your knowledge base.
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 1: KNOWLEDGE BASE DASHBOARD
+         ========================================================================== -->
+    <div class="modal-backdrop" id="kbModal" role="dialog" aria-modal="true" aria-labelledby="kbModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 class="modal-title" id="kbModalTitle">
+                    <i data-lucide="database" class="text-gold" style="vertical-align: middle; margin-right: 6px;"></i>
+                    Knowledge Base Management
+                </h2>
+                <button class="btn-icon modal-close-btn" id="closeKbModalBtn" aria-label="Close Knowledge Base Modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Stats Row -->
+                <div class="kb-stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-val" id="kbDocCount">1</div>
+                        <div class="stat-lbl">Indexed Documents</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val" id="kbChunkCount">4</div>
+                        <div class="stat-lbl">Total Chunks</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val">384</div>
+                        <div class="stat-lbl">Vector Dimension</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val text-gold">ChromaDB</div>
+                        <div class="stat-lbl">Storage Engine</div>
+                    </div>
+                </div>
+
+                <!-- Drag & Drop Upload Zone -->
+                <div class="upload-dropzone" id="uploadDropzone">
+                    <i data-lucide="upload-cloud" style="width: 40px; height: 40px; color: var(--gold-bright);"></i>
+                    <div style="font-weight: 700; font-size: 15px; color: var(--text-primary);">
+                        Drag and drop your documents here
+                    </div>
+                    <div style="font-size: 12.5px; color: var(--text-secondary);">
+                        Supported file formats: <strong class="text-gold">PDF, TXT, DOCX</strong> (Up to 15MB)
+                    </div>
+                    <input type="file" id="hiddenFileInput" accept=".pdf,.txt,.docx" style="display: none;">
+                    <button class="btn-new-chat" id="browseFilesBtn" style="width: auto; margin-top: 8px; padding: 6px 16px;">
+                        <i data-lucide="folder-plus"></i> Browse Files
+                    </button>
+                </div>
+
+                <!-- Document Inventory List -->
+                <div>
+                    <h3 style="font-size: 14px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+                        Indexed Documents
+                    </h3>
+                    <div class="table-responsive">
+                        <table class="doc-list-table">
+                            <thead>
+                                <tr>
+                                    <th>Document Name</th>
+                                    <th>Format</th>
+                                    <th>Chunks</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="documentTableBody">
+                                <tr>
+                                    <td><strong>sample.txt</strong></td>
+                                    <td><span class="badge-gold">TXT</span></td>
+                                    <td>4 chunks</td>
+                                    <td><span style="color: var(--color-success);"><i data-lucide="check-circle" style="width: 14px; height: 14px; vertical-align: text-bottom;"></i> Indexed</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL 2: APPLICATION SETTINGS
+         ========================================================================== -->
+    <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 class="modal-title" id="settingsModalTitle">
+                    <i data-lucide="sliders" class="text-gold" style="vertical-align: middle; margin-right: 6px;"></i>
+                    Workspace Settings
+                </h2>
+                <button class="btn-icon modal-close-btn" id="closeSettingsModalBtn" aria-label="Close Settings Modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-group">
+                    <label class="settings-label">Color Theme</label>
+                    <div class="settings-desc">Choose between Obsidian Luxury Black and Crisp Champagne Light.</div>
+                    <div style="display: flex; gap: 10px; margin-top: 8px;">
+                        <button class="action-btn theme-choice-btn active" id="themeDarkBtn" style="padding: 8px 16px; border: 1px solid var(--border-gold);">
+                            <i data-lucide="moon"></i> Obsidian Dark
+                        </button>
+                        <button class="action-btn theme-choice-btn" id="themeLightBtn" style="padding: 8px 16px; border: 1px solid var(--border-subtle);">
+                            <i data-lucide="sun"></i> Champagne Light
+                        </button>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <label class="settings-label" for="settingEmbeddingModel">Embedding Model</label>
+                    <div class="settings-desc">Local dense vector embedding model running in memory.</div>
+                    <input type="text" id="settingEmbeddingModel" class="search-input" value="all-MiniLM-L6-v2 (384 dimensions)" readonly style="margin-top: 6px; cursor: not-allowed; opacity: 0.8;">
+                </div>
+
+                <div class="settings-group">
+                    <label class="settings-label" for="settingLlmModel">LLM Reasoning Engine</label>
+                    <div class="settings-desc">Configured via backend/.env (defaults to gpt-4o-mini).</div>
+                    <input type="text" id="settingLlmModel" class="search-input" value="gpt-4o-mini (Zero Hallucination Guardrail)" readonly style="margin-top: 6px; cursor: not-allowed; opacity: 0.8;">
+                </div>
+
+                <div class="settings-group">
+                    <label class="settings-label">Conversation Management</label>
+                    <div class="settings-desc">Clear local conversation memory for this workspace.</div>
+                    <button class="action-btn" id="clearChatHistoryBtn" style="margin-top: 8px; color: var(--color-error); border: 1px solid rgba(227, 109, 109, 0.3); padding: 8px 16px;">
+                        <i data-lucide="trash-2"></i> Clear Conversation History
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- Frontend Core Application Logic -->
+    <script src="script.js"></script>
+</body>
+</html>

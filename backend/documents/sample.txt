@@ -1,0 +1,7 @@
+Artificial Intelligence (AI) refers to the simulation of human intelligence in machines that are programmed to think and learn. Over recent decades, AI has advanced from rule-based expert systems to statistical machine learning and deep artificial neural networks capable of recognizing patterns in vast amounts of complex data.
+
+Machine Learning is a subset of AI focused on building algorithms that learn from training data to make predictions or decisions without being explicitly programmed for every scenario. Deep Learning, an advanced subset of machine learning inspired by the human brain's neural networks, powers computer vision, voice recognition, and natural language processing.
+
+Retrieval-Augmented Generation, commonly referred to as RAG, is an AI architecture that enhances large language models by retrieving relevant information from external knowledge sources before generating responses. Instead of relying solely on the static facts memorized during training, a RAG system fetches the most up-to-date and accurate context from a curated document database.
+
+A typical RAG pipeline consists of several key steps. First, documents are loaded and divided into smaller semantic units known as chunks. Second, these chunks are converted into numerical vector representations called embeddings and stored in a vector database. When a user asks a question, the system searches the database for chunks with similar embeddings and passes them alongside the prompt to the language model.
